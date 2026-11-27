@@ -19,6 +19,7 @@ import EmptyState from '../../components/ui/EmptyState';
 import SectionHeader from '../../components/ui/SectionHeader';
 import Button from '../../components/ui/Button';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import { border, radius, spacing, surface, text as textColors } from '../../constants/theme';
 
 interface Event {
   id: string;
@@ -317,7 +318,7 @@ const Events: React.FC = () => {
   };
 
   if (loading) {
-    return <LoadingSpinner text="Loading events..." color="blue" />;
+    return <LoadingSpinner text="Loading events..." />;
   }
 
   return (
@@ -325,7 +326,7 @@ const Events: React.FC = () => {
       <ScrollView contentContainerStyle={styles.scrollViewContent}>
         {/* User Events Section */}
         <View style={styles.eventsSection}>
-          <SectionHeader title={`My Events - ${userId}`} />
+          <SectionHeader title="My Events" />
           {events.length === 0 ? (
             <EmptyState message="No events available" icon="calendar-outline" />
           ) : (
@@ -345,7 +346,7 @@ const Events: React.FC = () => {
                 nestedScrollEnabled={true}
                 style={styles.flatListHeight}
               />
-              {events.length > 3 && !showAllMyEvents && (
+              {events.length > 2 && !showAllMyEvents && (
                 <TouchableOpacity
                   style={styles.viewAllButton}
                   onPress={() => handleViewAll('myEvents')}
@@ -387,7 +388,7 @@ const Events: React.FC = () => {
                 nestedScrollEnabled={true}
                 style={styles.flatListHeight}
               />
-              {recentEvents.length > 3 && !showAllRecent && (
+              {recentEvents.length > 2 && !showAllRecent && (
                 <TouchableOpacity
                   style={styles.viewAllButton}
                   onPress={() => handleViewAll('recent')}
@@ -426,7 +427,7 @@ const Events: React.FC = () => {
               nestedScrollEnabled={true}
               style={styles.flatListHeight}
             />
-            {allEvents.length > 3 && !showAllUpcoming && (
+            {allEvents.length > 2 && !showAllUpcoming && (
               <TouchableOpacity
                 style={styles.viewAllButton}
                 onPress={() => handleViewAll('upcoming')}
@@ -451,7 +452,6 @@ const Events: React.FC = () => {
           onPress={() => setCreateModalVisible(true)}
           variant="success"
           style={styles.createButton}
-          fullWidth={true}
         />
       </ScrollView>
 
@@ -727,11 +727,11 @@ export default Events;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: surface.background,
   },
   scrollViewContent: {
-    padding: 16,
-    paddingBottom: 24,
+    padding: spacing.lg,
+    paddingBottom: spacing.xl,
   },
   header: {
     marginRight: 6,
@@ -742,37 +742,38 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   eventsSection: {
-    marginBottom: 24,
+    marginBottom: spacing.xl,
   },
   listContainer: {
-    padding: 8,
+    padding: spacing.sm,
   },
   flatListHeight: {
     minHeight: 100,
     maxHeight: 350,
-    borderRadius: 8,
+    borderRadius: radius.md,
     overflow: 'hidden',
   },
   viewAllButton: {
-    backgroundColor: '#f8f9fa',
-    padding: 12,
-    borderRadius: 8,
+    backgroundColor: surface.card,
+    padding: spacing.md,
+    borderRadius: radius.md,
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: spacing.sm,
     borderWidth: 1,
-    borderColor: '#dee2e6',
+    borderColor: border.subtle,
   },
   viewLessButton: {
-    backgroundColor: '#f8f9fa',
-    padding: 12,
-    borderRadius: 8,
+    backgroundColor: surface.card,
+    padding: spacing.md,
+    borderRadius: radius.md,
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: spacing.sm,
     borderWidth: 1,
-    borderColor: '#dee2e6',
+    borderColor: border.subtle,
   },
   viewAllButtonText: {
-    color: '#007BFF',
+    // #007BFF is under 4.5:1 on white; the theme's link purple is 8.0:1.
+    color: textColors.link,
     fontWeight: '500',
   },
   loadingContainer: {
@@ -891,9 +892,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   createButton: {
-    marginLeft: 5,
-    marginRight: 5,
-    marginBottom: 16,
+    // Matches listContainer's inset so the button lines up with the event cards.
+    // Stretches via the parent column instead of width: '100%', which overflowed with margins.
+    marginHorizontal: spacing.sm,
+    marginBottom: spacing.lg,
   },
   input: {
     borderWidth: 1,

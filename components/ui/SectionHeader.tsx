@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
+import { spacing } from '../../constants/theme';
 
 interface SectionHeaderProps {
   title: string;
@@ -27,10 +28,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    // 6 has no spacing token (sits between xs and sm); kept as-is to preserve layout.
     marginRight: 6,
     marginLeft: 6,
-    marginBottom: 8,
-    marginTop: 4,
+    marginBottom: spacing.sm,
+    marginTop: spacing.xs,
   },
   headerText: {
     fontSize: 24,

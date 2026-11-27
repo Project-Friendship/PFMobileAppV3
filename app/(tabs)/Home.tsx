@@ -13,6 +13,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import Button from '../../components/ui/Button';
+import { border, brand, radius, spacing, status, surface, text as textColors } from '../../constants/theme';
 
 const Home: React.FC = () => {
   const [user, setUser] = useState<{ username: string; attributes?: { email?: string } } | null>(
@@ -113,7 +114,7 @@ const Home: React.FC = () => {
             onPress={navigateToTimeLog}
           >
             <View style={styles.moduleHeader}>
-              <Ionicons name="time-outline" size={24} color="#2c3e50" />
+              <Ionicons name="time-outline" size={24} color={textColors.primary} />
               <Text style={styles.moduleTitle}>Time Log</Text>
             </View>
             <View style={styles.moduleContent}>
@@ -139,7 +140,7 @@ const Home: React.FC = () => {
             onPress={navigateToEvents}
           >
             <View style={styles.moduleHeader}>
-              <Ionicons name="calendar-outline" size={24} color="#2c3e50" />
+              <Ionicons name="calendar-outline" size={24} color={textColors.primary} />
               <Text style={styles.moduleTitle}>Upcoming Events</Text>
             </View>
             <View style={styles.moduleContent}>
@@ -173,13 +174,13 @@ const Home: React.FC = () => {
             onPress={navigateToRelationships}
           >
             <View style={styles.moduleHeader}>
-              <Ionicons name="notifications-outline" size={24} color="#2c3e50" />
+              <Ionicons name="notifications-outline" size={24} color={textColors.primary} />
               <Text style={styles.moduleTitle}>Group Notifications</Text>
             </View>
             <View style={styles.moduleContent}>
               <View style={styles.notificationItem}>
                 <View style={styles.notificationIcon}>
-                  <Ionicons name="alert-circle" size={20} color="#e74c3c" />
+                  <Ionicons name="alert-circle" size={20} color={status.danger} />
                 </View>
                 <View style={styles.notificationDetails}>
                   <Text style={styles.notificationText}>Event location changed for Community Cleanup</Text>
@@ -188,7 +189,7 @@ const Home: React.FC = () => {
               </View>
               <View style={styles.notificationItem}>
                 <View style={styles.notificationIcon}>
-                  <Ionicons name="people" size={20} color="#3498db" />
+                  <Ionicons name="people" size={20} color={brand.purple} />
                 </View>
                 <View style={styles.notificationDetails}>
                   <Text style={styles.notificationText}>Sarah joined your volunteer group</Text>
@@ -197,7 +198,7 @@ const Home: React.FC = () => {
               </View>
               <View style={styles.notificationItem}>
                 <View style={styles.notificationIcon}>
-                  <Ionicons name="checkmark-circle" size={20} color="#2ecc71" />
+                  <Ionicons name="checkmark-circle" size={20} color={status.success} />
                 </View>
                 <View style={styles.notificationDetails}>
                   <Text style={styles.notificationText}>Your time log was approved</Text>
@@ -218,14 +219,14 @@ export default Home;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
-    backgroundColor: '#f5f5f9',
+    padding: spacing.lg,
+    backgroundColor: surface.background,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: spacing.lg,
   },
   // Lets the long welcome line and email shrink and wrap within the row on narrow screens.
   headerText: {
@@ -235,12 +236,12 @@ const styles = StyleSheet.create({
   welcomeText: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#2c3e50',
+    color: textColors.primary,
     flexShrink: 1,
   },
   emailText: {
     fontSize: 14,
-    color: '#7f8c8d',
+    color: textColors.secondary,
     flexShrink: 1,
   },
   signOutButton: {
@@ -248,15 +249,15 @@ const styles = StyleSheet.create({
     // Keeps "Sign Out" on one line when 30% of a narrow screen is too small.
     minWidth: 120,
     marginBottom: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
   signOutButtonText: {
     fontWeight: '600',
   },
   logoContainer: {
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: spacing.lg,
   },
   logo: {
     width: '100%',
@@ -265,21 +266,21 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    marginBottom: 20,
+    marginBottom: spacing.lg,
     textAlign: 'center',
-    color: '#2c3e50',
+    color: textColors.primary,
   },
   scrollView: {
     flex: 1,
   },
   modulesContainer: {
     flex: 1,
-    gap: 20,
+    gap: spacing.lg,
   },
   module: {
-    backgroundColor: 'white',
-    borderRadius: 12,
-    padding: 16,
+    backgroundColor: surface.card,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -288,33 +289,34 @@ const styles = StyleSheet.create({
   },
   timeLogModule: {
     borderLeftWidth: 4,
-    borderLeftColor: '#f39c12',
+    borderLeftColor: brand.orange,
   },
   eventsModule: {
     borderLeftWidth: 4,
-    borderLeftColor: '#3498db',
+    borderLeftColor: brand.blue,
   },
   notificationsModule: {
     borderLeftWidth: 4,
-    borderLeftColor: '#2ecc71',
+    borderLeftColor: status.success,
   },
   moduleHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: spacing.md,
   },
   moduleTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    marginLeft: 8,
-    color: '#2c3e50',
+    marginLeft: spacing.sm,
+    color: textColors.primary,
   },
   moduleContent: {
-    marginBottom: 12,
+    marginBottom: spacing.md,
   },
   viewMoreText: {
     textAlign: 'right',
-    color: '#3498db',
+    // Matches the Events screen's link color; the old blue was 3.2:1 on white.
+    color: textColors.link,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -322,43 +324,45 @@ const styles = StyleSheet.create({
   timeLogItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 8,
+    paddingVertical: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: border.subtle,
   },
   timeLogDay: {
     fontSize: 16,
-    color: '#2c3e50',
+    color: textColors.primary,
   },
   timeLogHours: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#f39c12',
+    // Orange text was 2.2:1 on white; the orange accent stays on the card's left border.
+    color: textColors.primary,
   },
   // Event Styles
   eventItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
+    paddingVertical: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: border.subtle,
   },
   eventDate: {
     width: 50,
     height: 50,
-    backgroundColor: '#3498db',
-    borderRadius: 8,
+    backgroundColor: brand.blue,
+    borderRadius: radius.md,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12,
+    marginRight: spacing.md,
   },
   eventDay: {
-    color: 'white',
+    // White on blue was 3.2:1; the theme pairs brand blue with dark text (6.6:1).
+    color: textColors.onBlue,
     fontSize: 18,
     fontWeight: 'bold',
   },
   eventMonth: {
-    color: 'white',
+    color: textColors.onBlue,
     fontSize: 12,
   },
   eventDetails: {
@@ -367,39 +371,39 @@ const styles = StyleSheet.create({
   eventTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#2c3e50',
+    color: textColors.primary,
   },
   eventLocation: {
     fontSize: 14,
-    color: '#7f8c8d',
+    color: textColors.secondary,
   },
   // Notification Styles
   notificationItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
+    paddingVertical: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: border.subtle,
   },
   notificationIcon: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: surface.background,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12,
+    marginRight: spacing.md,
   },
   notificationDetails: {
     flex: 1,
   },
   notificationText: {
     fontSize: 14,
-    color: '#2c3e50',
+    color: textColors.primary,
   },
   notificationTime: {
     fontSize: 12,
-    color: '#7f8c8d',
+    color: textColors.secondary,
     marginTop: 2,
   },
 });
