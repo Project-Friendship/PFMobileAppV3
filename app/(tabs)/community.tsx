@@ -7,6 +7,7 @@ import { getCurrentUser, fetchAuthSession } from 'aws-amplify/auth';
 
 import communityPartnersJson from '../../assets/communitypartners.json';
 import colors from '../../assets/colors/colors';
+import { border, surface, text as textColors } from '../../constants/theme';
 
 interface Partner {
   title: string;
@@ -84,6 +85,31 @@ const checkInAtPartner = async (
     };
   }
 };
+
+// Partner logo, or a placeholder icon when the logo is missing or fails to load.
+// None of the partners in communitypartners.json has a logo yet, and React Native
+// warns "source.uri should not be an empty string" for <Image source={{ uri: '' }} />.
+function PartnerLogo({ uri }: { uri?: string }) {
+  const [failed, setFailed] = useState(false);
+  const logoUri = uri?.trim();
+
+  if (!logoUri || failed) {
+    return (
+      <View style={[styles.partnerLogoSquare, styles.partnerLogoFallback]} testID="partner-logo-fallback">
+        <Ionicons name="storefront-outline" size={28} color={textColors.secondary} />
+      </View>
+    );
+  }
+
+  return (
+    <Image
+      source={{ uri: logoUri }}
+      style={styles.partnerLogoSquare}
+      onError={() => setFailed(true)}
+      testID="partner-logo"
+    />
+  );
+}
 
 export default function Community() {
   const [partners, setPartners] = useState<PartnerWithCheckIn[]>([]);
@@ -223,7 +249,7 @@ export default function Community() {
 
   const renderPartner = ({ item, index }: { item: PartnerWithCheckIn; index: number }) => (
     <View style={styles.partnerRow}>
-      <Image source={{ uri: item.logo }} style={styles.partnerLogoSquare} />
+      <PartnerLogo uri={item.logo} />
     
       <View style={styles.textContainer}>
         {item.url ? (
@@ -370,7 +396,8 @@ const styles = StyleSheet.create({
   },
   subtitleText: {
     fontSize: 12,
-    color: "#666"
+    // #666 on brand blue was 2.2:1; dark text on brand blue is 6.6:1.
+    color: textColors.onBlue,
   },
   tagContainer: {
     flexDirection: 'row',
@@ -396,7 +423,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#0066cc',
   },
   descriptiveTagButtonText: {
-    color: '#ec8c1e',
+    // Brand orange text was 2.3:1 on this screen's #f4f4f4 background.
+    color: textColors.accentOrange,
     fontSize: 14,
     fontWeight: 'bold',
   },
@@ -427,6 +455,13 @@ const styles = StyleSheet.create({
     resizeMode: 'cover',
     borderRadius: 8,
     marginRight: 12,
+  },
+  partnerLogoFallback: {
+    backgroundColor: surface.background,
+    borderWidth: 1,
+    borderColor: border.subtle,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   textContainer: {
     flex: 1,

@@ -28,7 +28,8 @@ jest.mock('../../assets/communitypartners.json', () => [
     description: 'Creative arts and crafts',
     tags: 'Crafts, St. Olaf',
     url: '',
-    logo: 'https://example.com/logo3.png',
+    // Empty, like every logo in the real communitypartners.json today.
+    logo: '',
     googlemaps: 'https://maps.google.com/?q=Art+Studio',
     applemaps: 'https://maps.apple.com/?q=Art+Studio'
   }
@@ -277,6 +278,35 @@ describe('Community Component', () => {
     await waitFor(() => {
       // Should still show Test Cafe as it matches both
       expect(getByText('Test Cafe')).toBeTruthy();
+    });
+  });
+
+  it('shows a placeholder instead of an image when a partner has no logo', async () => {
+    const { getAllByTestId } = render(<Community />);
+
+    await waitFor(() => {
+      // Test Cafe and Sports Center have logos; Art Studio's is empty.
+      expect(getAllByTestId('partner-logo')).toHaveLength(2);
+      expect(getAllByTestId('partner-logo-fallback')).toHaveLength(1);
+    });
+
+    for (const logo of getAllByTestId('partner-logo')) {
+      expect(logo.props.source.uri).not.toBe('');
+    }
+  });
+
+  it('switches to the placeholder when a logo fails to load', async () => {
+    const { getAllByTestId } = render(<Community />);
+
+    await waitFor(() => {
+      expect(getAllByTestId('partner-logo')).toHaveLength(2);
+    });
+
+    fireEvent(getAllByTestId('partner-logo')[0], 'error');
+
+    await waitFor(() => {
+      expect(getAllByTestId('partner-logo')).toHaveLength(1);
+      expect(getAllByTestId('partner-logo-fallback')).toHaveLength(2);
     });
   });
 });

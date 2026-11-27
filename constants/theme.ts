@@ -20,6 +20,8 @@ export const text = {
   onPurple: '#ffffff', // 8.0:1 on brand purple
   onSuccess: '#ffffff', // 5.3:1 on success
   link: brand.purple, // 8.0:1 on white
+  // Brand orange is 2.5:1 as text on white; this darker orange keeps the hue for text.
+  accentOrange: '#9c4f00', // 6.0:1 on white, 5.4:1 on #f4f4f4
 } as const;
 
 export const surface = {

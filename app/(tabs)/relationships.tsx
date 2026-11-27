@@ -16,6 +16,7 @@ import {
 import { useLocalSearchParams } from 'expo-router';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import colors from '../../assets/colors/colors';
+import { text as textColors } from '../../constants/theme';
 import EmptyState from '../../components/ui/EmptyState';
 import Button from '../../components/ui/Button';
 import SectionHeader from '../../components/ui/SectionHeader';
@@ -359,7 +360,7 @@ const Relationships: React.FC = () => {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <View style={styles.iconContainer}>
-          <MaterialIcons name="people" size={24} color="white" />
+          <MaterialIcons name="people" size={24} color={textColors.onBlue} />
         </View>
         <Text style={styles.headerText}>Relationships</Text>
       </View>
@@ -839,7 +840,8 @@ const styles = StyleSheet.create({
   },
   headerText: {
     fontSize: 20,
-    color: 'white',
+    // White on brand blue was 2.6:1; dark text on brand blue is 6.6:1.
+    color: textColors.onBlue,
     fontWeight: 'bold',
   },
   buttonContainer: {
