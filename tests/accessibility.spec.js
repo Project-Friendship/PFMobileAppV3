@@ -1,21 +1,14 @@
 import { test, expect } from './accessibilityFixture';
-
-const urls = [
-  'http://localhost:8081/',
-  'http://localhost:8081/Home',
-  'http://localhost:8081/events',
-  'http://localhost:8081/community',
-  'http://localhost:8081/alert',
-  'http://localhost:8081/relationships',
-];
+import { appRoutes } from './routes';
 
 test.describe('Accessibility tests', () => {
-  for (const url of urls) {
-    const label = url.replace('http://localhost:8081/', '').replace('/', '') || 'home';
-
-    test(`${label} should have no accessibility violations`, async ({ page, checkAccessibility }) => {
-      await page.goto(url);
-      await checkAccessibility(label);
+  for (const route of appRoutes) {
+    test(`${route.label} should have no accessibility violations`, async ({ page, checkAccessibility }) => {
+      await page.goto(route.path);
+      // Scan only after the screen has rendered; scanning the empty pre-render page
+      // would pass without checking anything.
+      await expect(page.getByText(route.expectedText, { exact: true }).first()).toBeVisible();
+      await checkAccessibility(route.label);
     });
   }
 });

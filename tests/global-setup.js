@@ -1,75 +1,41 @@
-import { chromium } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
-import fs from 'fs';
-import path from 'path';
-import { createHtmlReport } from 'axe-html-reporter';
+/**
+ * Runs once after Playwright's webServer reports the Expo server is up.
+ *
+ * The server answers with HTML before Metro has compiled the JavaScript bundle,
+ * and the first compile can take minutes. This step requests the bundle once so
+ * that (1) every test starts against a compiled app instead of racing the first
+ * build, and (2) a bundling error, such as an unresolved import, fails the run
+ * immediately with Metro's own message instead of as many timeouts.
+ *
+ * Accessibility scans live in accessibility.spec.js, where they have assertions.
+ */
+const BUNDLE_TIMEOUT_MS = 5 * 60 * 1000;
 
-// urls for pages
-const urls = [
-  'http://localhost:8081/',
-  'http://localhost:8081/home',
-  'http://localhost:8081/events',
-  'http://localhost:8081/community',
-  'http://localhost:8081/alert',
-  'http://localhost:8081/relationships',
-];
+async function globalSetup(config) {
+  const baseURL = config.projects[0]?.use?.baseURL;
+  if (!baseURL) throw new Error('baseURL must be set in playwright.config.ts');
 
-async function globalSetup() {
-  const browser = await chromium.launch();
-  const context = await browser.newContext();
-  const page = await context.newPage();
-
-  const reportDir = path.join(process.cwd(), 'test-results', 'accessibility-reports');
-  fs.mkdirSync(reportDir, { recursive: true });
-
-  // Wait for server to be ready
-  console.log('Waiting for server to be ready...');
-  let retries = 30;
-  while (retries > 0) {
-    try {
-      const response = await page.goto('http://localhost:8081/', { timeout: 5000, waitUntil: 'networkidle' });
-      if (response && response.ok()) {
-        break;
-      }
-    } catch (e) {
-      retries--;
-      if (retries === 0) throw e;
-      await new Promise(resolve => setTimeout(resolve, 1000));
-    }
+  const htmlResponse = await fetch(baseURL);
+  if (!htmlResponse.ok) {
+    throw new Error(`Expo web server at ${baseURL} returned HTTP ${htmlResponse.status}`);
+  }
+  const html = await htmlResponse.text();
+  const bundlePath = html.match(/<script[^>]+src="([^"]+\.bundle[^"]*)"/)?.[1];
+  if (!bundlePath) {
+    throw new Error(`Could not find the JavaScript bundle <script> tag in ${baseURL}`);
   }
 
-  for (const url of urls) {
-    const label = url.replace('http://localhost:8081/', '').replace('/', '') || 'home';
-
-    console.log(`Running global accessibility scan for: ${label}`);
-
-    await page.goto(url, { timeout: 60000, waitUntil: 'networkidle' });
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag2aaa', 'wcag21aaa'])
-      .disableRules([
-        'landmark-one-main',      
-        'page-has-heading-one',   
-        'region'                   
-      ])
-      .analyze();
-
-//json report
-    fs.writeFileSync(
-      path.join(reportDir, `${label}-global-accessibility.json`),
-      JSON.stringify(results, null, 2)
+  const started = Date.now();
+  const bundleResponse = await fetch(new URL(bundlePath, baseURL), {
+    signal: AbortSignal.timeout(BUNDLE_TIMEOUT_MS),
+  });
+  const body = await bundleResponse.text();
+  if (!bundleResponse.ok) {
+    throw new Error(
+      `Metro failed to build the web bundle (HTTP ${bundleResponse.status}):\n${body.slice(0, 2000)}`
     );
-
-//html report
-    createHtmlReport({
-      results,
-      options: {
-        outputDir: 'test-results/accessibility-reports',
-        reportFileName: `${label}-global-accessibility.html`,
-      },
-    });
   }
-
-  await browser.close();
+  console.log(`Web bundle ready in ${Math.round((Date.now() - started) / 1000)}s (${body.length} bytes).`);
 }
 
 export default globalSetup;

@@ -1,31 +1,24 @@
 // tests/app.spec.ts
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures/base';
+import { appRoutes } from './routes';
 
-const pages = [
-  { url: 'http://localhost:8081/', name: 'Home' },
-  { url: 'http://localhost:8081/home', name: 'Home Page' },
-  { url: 'http://localhost:8081/events', name: 'Events' },
-  { url: 'http://localhost:8081/community', name: 'Community' },
-  { url: 'http://localhost:8081/alert', name: 'Alert' },
-  { url: 'http://localhost:8081/relationships', name: 'Relationships' },
-];
+// Routes are case-sensitive: the Home screen lives at /Home. The old suite also
+// visited lowercase /home, but that URL shows "Unmatched Route" and the old test
+// only checked the page title, so it never verified a real screen.
+const pages = appRoutes;
 
 test.describe('Page Load Tests', () => {
   for (const pageInfo of pages) {
-    test(`Should load ${pageInfo.name} page`, async ({ page }) => {
-      await page.goto(pageInfo.url, { waitUntil: 'networkidle' });
-      await expect(page).toHaveTitle("my_amplify_app");
-      // Wait for page to be fully loaded
-      await page.waitForLoadState('networkidle');
-      // Verify the page loaded with content
-      const body = page.locator('body');
-      await expect(body).toBeVisible();
-      // Check if h1 exists, verify it's visible
-      const h1 = page.locator('h1');
-      const hasH1 = await h1.count() > 0;
-      if (hasH1) {
-        await expect(h1.first()).toBeVisible();
-      }
+    test(`Should load ${pageInfo.label} page`, async ({ page, pageErrors }) => {
+      const response = await page.goto(pageInfo.path);
+      expect(response?.ok(), `HTTP status for ${pageInfo.path}`).toBe(true);
+      await expect(page).toHaveTitle('my_amplify_app');
+
+      // The screen rendered its own content, not a blank page or a router error.
+      await expect(page.getByText(pageInfo.expectedText, { exact: true }).first()).toBeVisible();
+      await expect(page.getByText('Unmatched Route')).toHaveCount(0);
+
+      expect(pageErrors.map((e) => e.message), 'uncaught page errors').toEqual([]);
     });
   }
-}); 
+});

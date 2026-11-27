@@ -1,14 +1,19 @@
-import { test as base, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { createHtmlReport } from 'axe-html-reporter';
 import fs from 'fs';
 import path from 'path';
+// Builds on the shared base so accessibility tests also get the external-network block.
+import { test as base, expect } from './fixtures/base';
+
+export { expect };
 
 // Accessibility fixture
 export const test = base.extend({
-  checkAccessibility: async ({ page }, use) => {
+  checkAccessibility: async ({ page }, use, testInfo) => {
     // Reusable function for accessibility scan
-    const runAccessibilityScan = async (label) => {
+    const runAccessibilityScan = async (pageLabel) => {
+      // Browser name keeps parallel projects from overwriting each other's reports.
+      const label = `${pageLabel}-${testInfo.project.name}`;
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag2aaa', 'wcag21aaa'])
         .disableRules([
