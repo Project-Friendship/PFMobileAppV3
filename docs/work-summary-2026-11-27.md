@@ -185,7 +185,7 @@ Sections 1–8 are the record from 2026-11-27 and are unchanged. This section co
 
 **Commits pushed.** All 5 commits in section 7 (`ba4a328`, `74a21bc`, `60184c5`, `2be96c8`, `3f5269a`) are on `origin/design-system-improvements`. After `git fetch` on 2026-11-30, the local and remote branches were identical (0 ahead, 0 behind).
 
-**Events "Sports" tag contrast: fixed locally, not committed.**
+**Events "Sports" tag contrast: fixed and pushed in `fa7f96a`.**
 - `components/events/EventCard.tsx` changed the category tag text from `#007BFF` (3.97:1 on the white card) to the theme's `text.link` (`#7030a0`, 8.01:1).
 - The axe reports list the "Sports" tag as passing `color-contrast` and `color-contrast-enhanced` in Chromium, Firefox and WebKit.
 - An unused `eventCategory` style in `app/(tabs)/events.tsx` still holds `#007BFF`. Nothing renders it.
@@ -208,11 +208,26 @@ In a clean checkout without `aws-exports.js` (as on CI), TypeScript also had 0 e
 - AAA only (`color-contrast-enhanced`; all of these pass AA): Community (16 elements, 5.4–6.6:1), Relationships (8, 6.35–6.54:1) and Events (2, 6.13:1)
 - No page has an AA `color-contrast` violation.
 
-**Workflow changes (prepared, not committed):**
+**Workflow changes (pushed in `c2c2d8e`):**
 - `ci.yml` (CI Pipeline) now runs TypeScript (`npm run typecheck`) and Jest. Its duplicate `playwright-tests` job was removed.
 - `playwright.yml` (Playwright Tests) is now the only workflow that runs the browser suite. It still uploads the Playwright and accessibility reports.
 - Both workflows now also run on pushes to `design-system-improvements`. All existing branch triggers are kept.
 - `playwright.yml` gained the branches that only `ci.yml`'s browser job covered before (pushes to `develop` and `more_tests_cicd`, and PRs to `develop`), so no branch lost browser coverage.
 - The browser tests still use the fake AWS configuration and the same network isolation. Neither was changed.
 
-**GitHub CI remains unverified.** No workflow has run on this branch yet. Results above are local (Windows 11, Node 22). CI uses Ubuntu and Node 20.
+**Pushed on 2026-11-30.** Two commits were pushed as a fast-forward (`3f5269a..c2c2d8e`), without force:
+- `fa7f96a` Improve event category text contrast
+- `c2c2d8e` Enable branch CI and consolidate browser testing
+
+**First GitHub CI results for this branch (commit `c2c2d8e`).** Each workflow ran once on the push, so there was no duplicate browser run.
+- **CI Pipeline: success** ([run 46440851123](https://github.com/Project-Friendship/PFMobileAppV3/actions/runs/46440851123)). TypeScript passed and Jest passed 2 suites, 25/25, on Node 20 with no `aws-exports.js`.
+- **Playwright Tests: failure before any test ran** ([run 46440850930](https://github.com/Project-Friendship/PFMobileAppV3/actions/runs/46440850930)).
+  - The "Install Playwright Browsers" step failed with `Playwright does not support chromium on ubuntu26.04-x64`.
+  - `ubuntu-latest` now resolves to Ubuntu 26.04, and the locked Playwright 1.55.1 has no browser builds for it.
+  - The failure was not caused by the app or the tests.
+
+**Runner fix.** The Playwright job now runs on `ubuntu-24.04` instead of `ubuntu-latest`. Both requirements were checked first:
+- GitHub's runner-images README lists `ubuntu-24.04` as an available x64 label, and its images are still being released.
+- Playwright 1.55.1's `hostPlatform.js` treats Ubuntu 24.04 as officially supported, and its registry has 24.04 builds of Chromium, Firefox and WebKit.
+
+No dependencies or test assertions changed. CI Pipeline stays on `ubuntu-latest`, which works for it. The 57 browser tests have not yet run on GitHub; the result is in the Playwright Tests run for the commit that adds this paragraph.
