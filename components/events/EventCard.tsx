@@ -1,5 +1,6 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, ViewStyle } from 'react-native';
+import { text as textColors } from '../../constants/theme';
 
 interface Event {
   id: string;
@@ -62,7 +63,8 @@ const styles = StyleSheet.create({
   },
   eventCategory: {
     fontSize: 12,
-    color: '#007BFF',
+    // #007BFF is 3.97:1 on the white card (fails AA); the theme's link purple is 8.0:1.
+    color: textColors.link,
     marginTop: 4,
   },
 });
