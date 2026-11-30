@@ -2,6 +2,8 @@
 
 Branch: `design-system-improvements` (starting commit `cef06ab`). Today's work was committed locally in 5 commits (section 7). Nothing was pushed.
 
+> **Update 2026-11-30:** the 5 commits have since been pushed, and some findings below were corrected. See section 9.
+
 ## 1. Issue ownership and requirements reviewed
 
 | Issue | Title | Assignee | Activity | Action today |
@@ -176,3 +178,41 @@ Generated output is excluded from every group: `coverage/`, `test-results/`, `pl
 I checked the two GitHub tickets I'm working on. The Playwright ticket (#21) was mostly done already from last week. Today I confirmed that unit tests and browser tests run separately and that every test passes on my computer. The browser tests start and stop their own copy of the app with a fake AWS setup, and they block the app's web requests to real services. All 57 browser tests pass, but the accessibility scan still reports two problems that don't fail the tests: a hard-to-read blue tag on Events and a logo without alt text on the sign-in page. I also stopped the test coverage report from being saved into git. The ticket can't be closed until the tests pass on GitHub's own servers, which happens after a push.
 
 The notes ticket (#20) belongs to Victor, so I asked before changing anything. Of its 8 notes, 3 are just observations. Two bugs were already fixed: the "skip to home" link is gone and there is a Sign Out button. One fix is in the code but needs a real login to confirm: landing on Home after login. I fixed the other two bugs today: hard-to-read text on the Community and Relationships pages, and partner logos, which now show a placeholder icon instead of an error when the image is missing.
+
+## 9. Follow-up: 2026-11-30
+
+Sections 1–8 are the record from 2026-11-27 and are unchanged. This section corrects and updates them.
+
+**Commits pushed.** All 5 commits in section 7 (`ba4a328`, `74a21bc`, `60184c5`, `2be96c8`, `3f5269a`) are on `origin/design-system-improvements`. After `git fetch` on 2026-11-30, the local and remote branches were identical (0 ahead, 0 behind).
+
+**Events "Sports" tag contrast: fixed locally, not committed.**
+- `components/events/EventCard.tsx` changed the category tag text from `#007BFF` (3.97:1 on the white card) to the theme's `text.link` (`#7030a0`, 8.01:1).
+- The axe reports list the "Sports" tag as passing `color-contrast` and `color-contrast-enhanced` in Chromium, Firefox and WebKit.
+- An unused `eventCategory` style in `app/(tabs)/events.tsx` still holds `#007BFF`. Nothing renders it.
+
+**Sign-in `role-img-alt`: corrected attribution.** Section 5 said this was the Project Friendship logo. That was wrong.
+- The logo already has an accessible name on web: `aria-label="Project Friendship"` on its wrapper and `alt="Project Friendship"` on the image. It is informative (the only branding on the screen), so it was left unchanged.
+- The flagged `role="img"` element is the 16×16 show/hide password icon inside the "Show password" button. It is rendered by `@aws-amplify/ui-react-native` (`Icon`, used by `PasswordField`), which gives icons an image role and no label.
+- The button itself is labelled "Show password", so screen readers still announce its purpose.
+- Fixing the icon would mean patching the dependency or replacing the Amplify sign-in form. Neither was done. The finding remains in the reports and is not suppressed.
+
+**Local results on 2026-11-30, with the EventCard fix:**
+- `npm run typecheck`: 0 errors
+- `npx jest`: 2 suites, 25/25 passed
+- `npx playwright test`: 57/57 passed
+
+In a clean checkout without `aws-exports.js` (as on CI), TypeScript also had 0 errors and Jest passed 25/25.
+
+**Remaining axe findings** (serious; the browser suite fails only on critical):
+- Sign-in: `role-img-alt` on the Amplify password icon (above)
+- AAA only (`color-contrast-enhanced`; all of these pass AA): Community (16 elements, 5.4–6.6:1), Relationships (8, 6.35–6.54:1) and Events (2, 6.13:1)
+- No page has an AA `color-contrast` violation.
+
+**Workflow changes (prepared, not committed):**
+- `ci.yml` (CI Pipeline) now runs TypeScript (`npm run typecheck`) and Jest. Its duplicate `playwright-tests` job was removed.
+- `playwright.yml` (Playwright Tests) is now the only workflow that runs the browser suite. It still uploads the Playwright and accessibility reports.
+- Both workflows now also run on pushes to `design-system-improvements`. All existing branch triggers are kept.
+- `playwright.yml` gained the branches that only `ci.yml`'s browser job covered before (pushes to `develop` and `more_tests_cicd`, and PRs to `develop`), so no branch lost browser coverage.
+- The browser tests still use the fake AWS configuration and the same network isolation. Neither was changed.
+
+**GitHub CI remains unverified.** No workflow has run on this branch yet. Results above are local (Windows 11, Node 22). CI uses Ubuntu and Node 20.

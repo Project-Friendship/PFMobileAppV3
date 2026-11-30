@@ -1,9 +1,12 @@
 name: Playwright Tests
+# The only workflow that runs the browser suite (ci.yml runs Jest and
+# TypeScript). Its triggers include every branch that ci.yml's former
+# Playwright job covered, so no branch lost browser coverage.
 on:
   push:
-    branches: [ main, master, cicd-playwright-integration ]
+    branches: [ main, master, develop, more_tests_cicd, cicd-playwright-integration, design-system-improvements ]
   pull_request:
-    branches: [ main, master, cicd-playwright-integration ]
+    branches: [ main, master, develop, cicd-playwright-integration ]
 jobs:
   test:
     timeout-minutes: 60
